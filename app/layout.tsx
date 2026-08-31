@@ -6,62 +6,66 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { StructuredData } from "@/components/structured-data";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { ContactTracking } from "@/components/contact-tracking";
 import Script from "next/script";
 import { Toaster } from "sonner";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["700"], // Bold
+  weight: ["700", "800", "900"], // Bold, Extrabold (hero headline), Black (Smart Aesthetics)
   variable: "--font-montserrat",
 });
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400"], // Regular
+  weight: ["400", "500", "600", "700"], // Regular, Medium, Semibold, Bold (Smart Aesthetics buttons)
   variable: "--font-poppins",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Smartcare Polyclinic Dubai | Premier Healthcare Services",
-    template: "%s | Smartcare Polyclinic Dubai",
+    default: `${SITE_NAME} | Premier Healthcare Services`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Leading healthcare provider in Dubai offering specialized medical services, expert doctors, and advanced treatments. Book appointments online for cardiology, neurology, pediatrics and more.",
+  description: SITE_DESCRIPTION,
   keywords:
-    "hospital Dubai, medical center Dubai, healthcare Dubai, doctors in Dubai, specialist clinic Dubai, cardiology Dubai, neurology Dubai, pediatrics Dubai, appointment booking Dubai",
-  authors: [{ name: "Smartcare Polyclinic" }],
-  creator: "Smartcare Polyclinic",
-  publisher: "Smartcare Polyclinic",
+    "clinic Deira Dubai, GP doctor Deira, dentist Deira Dubai, gynaecologist Dubai, health checkup Dubai, medical center Deira, DHA licensed clinic Dubai, AI diagnostics Dubai, health packages Dubai",
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   robots: "index, follow",
-  alternates: {
-    canonical: "https://smartcarepolyclinic.com",
-  },
+  // Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to add Search Console's meta tag.
+  // Harmless when unset — verification may already be done via DNS or GTM.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    },
+  }),
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: "https://smartcarepolyclinic.com",
-    title: "Smartcare Polyclinic Dubai | Premier Healthcare Services",
-    description:
-      "Leading healthcare provider in Dubai offering specialized medical services, expert doctors, and advanced treatments.",
-    siteName: "Smartcare Polyclinic Dubai",
+    locale: "en_AE",
+    url: SITE_URL,
+    title: `${SITE_NAME} | Premier Healthcare Services`,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
     images: [
       {
-        url: "https://smartcarepolyclinic.com/og-image.jpg",
+        url: `${SITE_URL}/smartCare_hero.jpg`,
         width: 1200,
         height: 630,
-        alt: "Smartcare Polyclinic Dubai",
+        alt: SITE_NAME,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Smartcare Polyclinic Dubai | Premier Healthcare Services",
-    description:
-      "Leading healthcare provider in Dubai offering specialized medical services, expert doctors, and advanced treatments.",
-    images: ["https://smartcarepolyclinic.com/twitter-image.jpg"],
+    title: `${SITE_NAME} | Premier Healthcare Services`,
+    description: SITE_DESCRIPTION,
+    images: [`${SITE_URL}/smartCare_hero.jpg`],
   },
-  generator: "v0.dev",
 };
 
 export default function RootLayout({
@@ -70,7 +74,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    // ThemeProvider stamps class/style onto <html> on the client, which the
+    // server render cannot know about — suppress just that mismatch.
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Google Tag Manager */}
         <script
@@ -107,20 +113,7 @@ export default function RootLayout({
             <Footer />
           </div>
 
-          <a
-            href="https://wa.me/97143793562" // ← Change to your correct number
-            target="_blank"
-            rel="noopener noreferrer"
-            className="whatsapp-float"
-            aria-label="Chat on WhatsApp"
-          >
-            <img
-              src="https://cdn2.iconfinder.com/data/icons/social-messaging-ui-color-shapes-2-free/128/social-whatsapp-circle-1024.png"
-              alt="WhatsApp"
-              width={60}
-              height={60}
-            />
-          </a>
+          <WhatsAppFloat />
           {/* Zoho SalesIQ Scripts */}
           {/* <Script id="zoho-salesiq-init" strategy="afterInteractive">
             {`
@@ -136,6 +129,7 @@ export default function RootLayout({
           <div id="zsiqwidget" /> */}
         </ThemeProvider>
         <StructuredData />
+        <ContactTracking />
       </body>
     </html>
   );
